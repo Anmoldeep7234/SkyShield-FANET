@@ -23,6 +23,8 @@ def calculate_metrics():
     avg_hops = df["hop_count"].mean()
 
     avg_packet_size = df["packet_size"].mean()
+    
+    avg_distance = df["distance_km"].mean()
 
     metrics = {
         "Total_Packets": total_packets,
@@ -32,9 +34,9 @@ def calculate_metrics():
         "Packet_Loss": round(packet_loss, 3),
         "Average_Delay": round(avg_delay, 2),
         "Average_Hops": round(avg_hops, 2),
-        "Average_Packet_Size": round(avg_packet_size, 2)
+        "Average_Packet_Size": round(avg_packet_size, 2),
+        "Average_Distance": round(avg_distance, 2)
     }
-
     return metrics
 
 

@@ -41,6 +41,10 @@ def calculate_benchmarks():
     avg_hops = telemetry[
         "hop_count"
     ].mean()
+    
+    avg_distance = telemetry[
+    "distance_km"
+    ].mean()
 
     print("\nBENCHMARK RESULTS")
 

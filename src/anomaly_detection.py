@@ -11,7 +11,8 @@ def detect_attack():
         [
             "hop_count",
             "delay",
-            "packet_size"
+            "packet_size",
+            "distance_km"
         ]
     ]
 

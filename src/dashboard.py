@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+from simulator import get_current_uav_locations
 
 telemetry = pd.read_csv(
     "data/telemetry.csv"
@@ -79,13 +80,24 @@ security_score = (
     total_packets
 ) * 100
 
+average_distance = round(
+    telemetry["distance_km"].mean(),
+    2
+)
+
+average_altitude = round(
+    telemetry["altitude"].mean(),
+    2
+)
+
+
 # Title
 st.title("🛡️ SkyShield FANET Security Dashboard")
 
 st.markdown("---")
 
 # Main KPIs
-col1, col2, col3, col4, col5 = st.columns(5)
+col1, col2, col3, col4, col5, col6, col7 = st.columns(7)
 
 with col1:
     st.metric(
@@ -120,6 +132,19 @@ with col5:
             2
         )
     )
+with col6:
+
+    st.metric(
+        "📍 Avg Distance (km)",
+        average_distance
+    )
+
+with col7:
+
+    st.metric(
+        "🛰 Avg Altitude",
+        average_altitude
+    )
     
 # Tabs
 tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
@@ -139,6 +164,21 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7 = st.tabs([
 with tab1:
 
     st.header("Network Statistics")
+    
+    st.subheader("UAV Geographic Locations")
+    map_data = telemetry[
+    [
+        "src_latitude",
+        "src_longitude"
+    ]
+    ].rename(
+        columns={
+            "src_latitude": "lat",
+            "src_longitude": "lon"
+        }
+    )
+
+    st.map(map_data)
 
     network_data = pd.DataFrame(
         {
@@ -164,6 +204,27 @@ with tab1:
         fig,
         use_container_width=True
     )
+    
+    st.subheader(
+    "Live UAV Locations"
+    )
+
+    map_data = pd.DataFrame({
+
+        "lat":
+            telemetry[
+                "src_latitude"
+            ],
+
+        "lon":
+            telemetry[
+                "src_longitude"
+            ]
+
+    })
+
+    st.map(map_data)
+
 
 # ======================
 # Attacks

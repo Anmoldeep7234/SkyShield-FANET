@@ -6,7 +6,8 @@ benchmark = pd.DataFrame({
         "Packet Delivery Ratio",
         "Packet Loss",
         "Average Delay",
-        "Average Hop Count"
+        "Average Hop Count",
+        "Average Distance"
     ],
 
     "Before_Attack": [
