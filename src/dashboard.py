@@ -2,6 +2,10 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 from simulator import get_current_uav_locations
+from attack import (
+    GRAYHOLE_NODE,
+    ROUTE_POISON_NODE
+)
 
 telemetry = pd.read_csv(
     "data/telemetry.csv"
@@ -142,7 +146,7 @@ with col6:
 with col7:
 
     st.metric(
-        "🛰 Avg Altitude",
+        "🛰 Avg Altitude (m)",
         average_altitude
     )
     
@@ -233,35 +237,56 @@ with tab1:
 with tab2:
 
     st.header("Attack Statistics")
+    
+    st.success(
+    f"Current Grayhole Node: {GRAYHOLE_NODE}"
+)
 
-    col1, col2 = st.columns(2)
+    st.warning(
+    f"Current Route Poisoning Node: {ROUTE_POISON_NODE}"
+)
+col1, col2, col3, col4 = st.columns(4)
 
-    with col1:
+with col1:
 
-        st.metric(
-            "Grayhole Packet Drops",
-            dropped_packets
-        )
-
-    with col2:
-
-        st.metric(
-            "Route Poisoning Events",
-            poisoned_routes
-        )
-
-    attack_table = pd.DataFrame(
-        {
-            "Node": [
-                "UAV_5",
-                "UAV_7"
-            ],
-            "Attack": [
-                "Grayhole",
-                "Route Poisoning"
-            ]
-        }
+    st.metric(
+        "Grayhole Drops",
+        dropped_packets
     )
+
+with col2:
+
+    st.metric(
+        "Poisoned Routes",
+        poisoned_routes
+    )
+
+with col3:
+
+    st.metric(
+        "Grayhole Node",
+        GRAYHOLE_NODE
+    )
+
+with col4:
+
+    st.metric(
+        "Poison Node",
+        ROUTE_POISON_NODE
+    )
+    
+    attack_table = pd.DataFrame(
+    {
+        "Node": [
+            GRAYHOLE_NODE,
+            ROUTE_POISON_NODE
+        ],
+        "Attack": [
+            "Grayhole",
+            "Route Poisoning"
+        ]
+    }
+)
 
     st.dataframe(
         attack_table,

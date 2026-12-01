@@ -1,7 +1,25 @@
 import random
+UAVS = [f"UAV_{i}" for i in range(1, 11)]
 
-GRAYHOLE_NODE = "UAV_5"
-ROUTE_POISON_NODE = "UAV_7"
+GRAYHOLE_NODE = random.choice(UAVS)
+
+remaining_nodes = [
+    node
+    for node in UAVS
+    if node != GRAYHOLE_NODE
+]
+
+ROUTE_POISON_NODE = random.choice(
+    remaining_nodes
+)
+
+print(
+    f"Grayhole Node: {GRAYHOLE_NODE}"
+)
+
+print(
+    f"Route Poisoning Node: {ROUTE_POISON_NODE}"
+)
 
 def apply_attack(packet):
 

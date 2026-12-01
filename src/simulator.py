@@ -1,4 +1,6 @@
 import random
+import pandas as pd
+import os
 from datetime import datetime
 from math import radians, sin, cos, sqrt, atan2
 
@@ -208,65 +210,143 @@ def generate_packet():
 
     packet = {
 
-        "timestamp":
-            datetime.now(),
+    "timestamp":
+        datetime.now(),
 
-        "source":
-            source.node_id,
+    "source":
+        source.node_id,
 
-        "destination":
-            destination.node_id,
+    "destination":
+        destination.node_id,
 
-        "src_latitude":
-            round(
-                source.latitude,
-                6
-            ),
+    "src_latitude":
+        round(
+            source.latitude,
+            6
+        ),
 
-        "src_longitude":
-            round(
-                source.longitude,
-                6
-            ),
+    "src_longitude":
+        round(
+            source.longitude,
+            6
+        ),
 
-        "dst_latitude":
-            round(
-                destination.latitude,
-                6
-            ),
+    "dst_latitude":
+        round(
+            destination.latitude,
+            6
+        ),
 
-        "dst_longitude":
-            round(
-                destination.longitude,
-                6
-            ),
+    "dst_longitude":
+        round(
+            destination.longitude,
+            6
+        ),
 
-        "altitude":
-            source.altitude,
+    "altitude":
+        source.altitude,
 
-        "distance_km":
-            distance,
+    "distance_km":
+        distance,
 
-        "hop_count":
-            random.randint(
+    "hop_count":
+        random.randint(
+            1,
+            5
+        ),
+
+    "packet_size":
+        random.randint(
+            100,
+            1500
+        ),
+
+    "delay":
+        round(
+            random.uniform(
                 1,
-                5
+                20
             ),
+            2
+        ),
 
-        "packet_size":
-            random.randint(
-                100,
-                1500
-            ),
+    "status":
+        random.choice(
+            [
+                "Forwarded",
+                "Forwarded",
+                "Forwarded",
+                "Dropped"
+            ]
+        ),
 
-        "delay":
-            round(
-                random.uniform(
-                    1,
-                    20
-                ),
-                2
-            )
-    }
+    "route_status":
+        random.choice(
+            [
+                "Normal",
+                "Normal",
+                "Normal",
+                "Poisoned"
+            ]
+        ),
+
+    "Attack":
+        random.choice(
+            [
+                0,
+                0,
+                0,
+                0,
+                1
+            ]
+        )
+}
 
     return packet
+# ==========================================
+# DATASET GENERATION
+# ==========================================
+
+def generate_dataset(num_packets=1000):
+
+    packets = []
+
+    for _ in range(num_packets):
+        packets.append(generate_packet())
+
+    df = pd.DataFrame(packets)
+
+    os.makedirs("data", exist_ok=True)
+
+    df.to_csv("data/fanet_dataset.csv", index=False)
+
+    df.to_csv("data/telemetry.csv", index=False)
+
+    attacks = df[
+        df["Attack"] == 1
+    ]
+
+    attacks.to_csv(
+        "data/detected_attacks.csv",
+        index=False
+    )
+
+    quarantine = attacks[
+        ["source"]
+    ].drop_duplicates()
+
+    quarantine.columns = [
+        "node_id"
+    ]
+
+    quarantine.to_csv(
+        "data/quarantine_nodes.csv",
+        index=False
+    )
+
+    attacks.to_csv(
+        "data/security_report.csv",
+        index=False
+    )
+
+    print("All data files regenerated")
